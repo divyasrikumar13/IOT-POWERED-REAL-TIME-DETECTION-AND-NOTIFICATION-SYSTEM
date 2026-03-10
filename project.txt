@@ -1,0 +1,56 @@
+#define BLYNK_PRINT Serial
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+char auth[] = "YOUR_BLYNK_TOKEN";
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+int pirPin = D5;      // PIR sensor
+int soundPin = A0;    // Sound sensor analog
+int buzzer = D6;      // Optional buzzer
+
+int soundThreshold = 400;
+
+void setup()
+{
+  Serial.begin(9600);
+
+  pinMode(pirPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+
+  Blynk.begin(auth, ssid, pass);
+}
+
+void loop()
+{
+  Blynk.run();
+
+  int pirValue = digitalRead(pirPin);
+  int soundValue = analogRead(soundPin);
+
+  Serial.print("Sound: ");
+  Serial.println(soundValue);
+
+  // Motion detection
+  if (pirValue == HIGH)
+  {
+    Serial.println("Motion Detected!");
+    Blynk.logEvent("motion_alert", "Motion detected in area!");
+    digitalWrite(buzzer, HIGH);
+    delay(2000);
+    digitalWrite(buzzer, LOW);
+  }
+
+  // Sound detection
+  if (soundValue > soundThreshold)
+  {
+    Serial.println("Loud Sound Detected!");
+    Blynk.logEvent("sound_alert", "Abnormal sound detected!");
+    digitalWrite(buzzer, HIGH);
+    delay(2000);
+    digitalWrite(buzzer, LOW);
+  }
+
+  delay(500);
+}
